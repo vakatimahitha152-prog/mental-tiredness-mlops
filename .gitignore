@@ -7,3 +7,4 @@ mlruns/
 mlflow.db
 data/monitoring/*.csv
 # DVC adds its own ignore entries for pipeline outputs (models/, data/processed/, ...)
+/models

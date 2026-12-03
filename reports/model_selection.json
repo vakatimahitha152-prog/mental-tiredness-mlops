@@ -1,0 +1,25 @@
+{
+  "champion": "Ridge",
+  "best_params": {
+    "alpha": 2.259068363341763
+  },
+  "val_r2": 0.7640735136878896,
+  "train_r2": 0.7654576795969765,
+  "gap": 0.0013841659090869651,
+  "latency_ms": 4.748339997604489,
+  "size_mb": 0.0055332183837890625,
+  "train_time_s": 0.08657839987426996,
+  "heuristic_fallback_used": false,
+  "rules": {
+    "max_overfit_gap": 0.05,
+    "r2_tolerance": 0.01,
+    "cost_weights": {
+      "size": 0.4,
+      "train_time": 0.3,
+      "latency": 0.3
+    }
+  },
+  "finalists": [
+    "Ridge"
+  ]
+}

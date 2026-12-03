@@ -1,0 +1,196 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: data/raw/mental_tiredness.csv
+      hash: md5
+      md5: d7355dae2519e4751c8e2fa523493c8f
+      size: 1348698
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 6f8c0cbf69a96658c9731adad20d944a
+      size: 1234
+    - path: src/utils.py
+      hash: md5
+      md5: dd5b97b4268d2e3db8fa6fdc29cfb2c7
+      size: 1148
+    params:
+      params.yaml:
+        base.target: mental_tiredness_score
+        data.raw_path: data/raw/mental_tiredness.csv
+        features.categorical:
+        - mood
+        - work_type
+        - work_environment
+        features.numeric:
+        - number_of_decisions_made
+        - context_switch_count
+        - notifications_received
+        - screen_time_min
+        - deep_work_min
+        - task_complexity_avg
+        - caffeine_mg
+        - break_frequency
+        - sleep_hours
+        - deep_sleep_pct
+        - hydration_l
+        - noise_level_db
+        - temperature_c
+        - workload_score
+    outs:
+    - path: data/ingested/mental_tiredness.csv
+      hash: md5
+      md5: bbd364179a3c2b24c3cc014571788b81
+      size: 1377512
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/ingested/mental_tiredness.csv
+      hash: md5
+      md5: bbd364179a3c2b24c3cc014571788b81
+      size: 1377512
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 558a7d813880b971f7231ffa0e8ec052
+      size: 1278
+    params:
+      params.yaml:
+        base.random_state: 42
+        data.stratify_bins: 10
+        data.test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: d25555a6de3253ca8a3756d00031fdba
+      size: 275817
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 8a8dd81d4ff729f05bd75ef3e0a8a39d
+      size: 1101981
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: d25555a6de3253ca8a3756d00031fdba
+      size: 275817
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 8a8dd81d4ff729f05bd75ef3e0a8a39d
+      size: 1101981
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: dc589963621a0b16d2a1b888d35e2555
+      size: 928
+    - path: src/utils.py
+      hash: md5
+      md5: dd5b97b4268d2e3db8fa6fdc29cfb2c7
+      size: 1148
+    outs:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: b5b40c48de363257abf9c2813df9e907
+      size: 381695
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 675286db0e70d180bf9e577cbf5773cb
+      size: 1523761
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: ab7bbbb9f5438ed2e22577bff6e3039f
+      size: 20319
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 2d8a4fa8a225fb1281ab905d0ced664f
+      size: 81234
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+    - path: data/processed/X_train.csv
+      hash: md5
+      md5: 675286db0e70d180bf9e577cbf5773cb
+      size: 1523761
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 2d8a4fa8a225fb1281ab905d0ced664f
+      size: 81234
+    - path: src/model_building.py
+      hash: md5
+      md5: 599796121bd19d4fd2b9ed7263cb4a99
+      size: 11066
+    - path: src/utils.py
+      hash: md5
+      md5: dd5b97b4268d2e3db8fa6fdc29cfb2c7
+      size: 1148
+    params:
+      params.yaml:
+        base.random_state: 42
+        selection:
+          max_overfit_gap: 0.05
+          r2_tolerance: 0.01
+          weights:
+            size: 0.4
+            train_time: 0.3
+            latency: 0.3
+        training:
+          cv_folds: 5
+          n_trials: 15
+          models:
+          - Ridge
+          - KNN
+          - DecisionTree
+          - RandomForest
+          - GradientBoosting
+          - HistGradientBoosting
+          overfit_penalty_weight: 2.0
+          mlflow:
+            enabled: true
+            tracking_uri: sqlite:///mlflow.db
+            experiment_name: mental_tiredness_regression
+    outs:
+    - path: models
+      hash: md5
+      md5: 06aef248712006de58de4a4f633cfaad.dir
+      size: 4228634
+      nfiles: 7
+    - path: reports/model_comparison.csv
+      hash: md5
+      md5: 8643839e69de763ac0025f474faefd3a
+      size: 1245
+    - path: reports/model_comparison.md
+      hash: md5
+      md5: fbcecddec8f31391cb3124ab0368acc6
+      size: 967
+    - path: reports/model_selection.json
+      hash: md5
+      md5: 1d52b6b98410d5550da91df89be6c5df
+      size: 548
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/X_test.csv
+      hash: md5
+      md5: b5b40c48de363257abf9c2813df9e907
+      size: 381695
+    - path: data/processed/y_test.csv
+      hash: md5
+      md5: ab7bbbb9f5438ed2e22577bff6e3039f
+      size: 20319
+    - path: models/model.pkl
+      hash: md5
+      md5: 7f9b3cfde7e23814ed9f8abc46e03960
+      size: 5802
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: 805d364811984c936589c989ab613b5f
+      size: 1970
+    outs:
+    - path: reports/evaluation_details.json
+      hash: md5
+      md5: 7fabbe6a93996c0d7faaca5a291dca68
+      size: 985
+    - path: reports/metrics.json
+      hash: md5
+      md5: 504a15ea91d2ba3f074035c5f9d3cd80
+      size: 282

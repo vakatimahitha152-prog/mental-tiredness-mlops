@@ -1,0 +1,10 @@
+{
+  "champion": "Ridge",
+  "test_r2": 0.7535772305159668,
+  "test_rmse": 6.037961107430919,
+  "test_mae": 4.830290862856955,
+  "val_r2": 0.7640735136878896,
+  "train_r2": 0.7654576795969765,
+  "generalisation_gap": 0.011880449081009714,
+  "heuristic_fallback_used": false
+}
