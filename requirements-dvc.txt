@@ -1,0 +1,6 @@
+# Training / pipeline / testing dependencies
+-r requirements.txt
+dvc>=3.50
+optuna>=3.6
+mlflow>=2.14
+pytest>=8.0

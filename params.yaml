@@ -1,0 +1,67 @@
+# Central configuration for the whole pipeline (tracked by DVC)
+base:
+  random_state: 42
+  target: mental_tiredness_score
+
+data:
+  raw_path: data/raw/mental_tiredness.csv
+  ingested_path: data/ingested/mental_tiredness.csv
+  train_path: data/processed/train.csv
+  test_path: data/processed/test.csv
+  test_size: 0.2
+  stratify_bins: 10          # target is continuous -> stratify on quantile bins
+
+features:
+  categorical: [mood, work_type, work_environment]
+  numeric:
+    - number_of_decisions_made
+    - context_switch_count
+    - notifications_received
+    - screen_time_min
+    - deep_work_min
+    - task_complexity_avg
+    - caffeine_mg
+    - break_frequency
+    - sleep_hours
+    - deep_sleep_pct
+    - hydration_l
+    - noise_level_db
+    - temperature_c
+    - workload_score
+  X_train_path: data/processed/X_train.csv
+  y_train_path: data/processed/y_train.csv
+  X_test_path: data/processed/X_test.csv
+  y_test_path: data/processed/y_test.csv
+
+training:
+  cv_folds: 5
+  n_trials: 15               # Optuna trials PER model (raise to 40+ for a deeper search)
+  models: [Ridge, KNN, DecisionTree, RandomForest, GradientBoosting, HistGradientBoosting]
+  overfit_penalty_weight: 2.0
+  mlflow:
+    enabled: true
+    tracking_uri: sqlite:///mlflow.db
+    experiment_name: mental_tiredness_regression
+
+selection:
+  max_overfit_gap: 0.05      # hard filter: train R2 - val R2 must be < 0.05
+  r2_tolerance: 0.01         # finalists are within 0.01 R2 of the best validation R2
+  weights:                   # Cost = w_size*size + w_time*train_time + w_latency*latency
+    size: 0.4
+    train_time: 0.3
+    latency: 0.3
+
+paths:
+  models_dir: models
+  champion_path: models/model.pkl
+  reports_dir: reports
+
+evaluation:
+  min_test_r2: 0.65          # CI quality gate
+  max_gap: 0.05
+
+monitoring:
+  log_path: data/monitoring/inference_logs.csv
+  ks_alpha: 0.05
+  dataset_drift_threshold: 0.5   # alert if > 50% of features drift
+  min_rows: 30
